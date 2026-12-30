@@ -19,4 +19,8 @@
 
 ## 開発環境
 - windows（開発環境：windows11）
-- Unity 6000.5.1f1 
+- Unity 6000.5.1f1
+
+##【使用素材クレジット】
+いらすとや（ https://www.irasutoya.com ）
+SCRATCH(https://scratch.mit.edu/)
