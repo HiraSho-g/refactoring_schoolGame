@@ -1,0 +1,145 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Security.Cryptography;
+using JetBrains.Annotations;
+using Newtonsoft.Json.Serialization;
+using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.PlayerLoop;
+using UnityEngine.TerrainTools;
+using UnityEngine.TextCore;
+
+
+
+
+public class Gamemain : MonoBehaviour
+{
+    
+    const int BLOCK_ROWS = 60;  //     # マスの縦の数 20
+    const int BLOCK_COLS = 60 ;//     # マスの横の数 20
+    const int BLOCK_HEIGHT = 10;//    # マスの高さ 30
+    const int BLOCK_WIDTH = 10 ; //   # マスの幅 30
+    const int WINDOW_HEIGHT = BLOCK_ROWS * BLOCK_HEIGHT ; //  # 画面の高さ
+    const int WINDOW_WIDTH = BLOCK_COLS * BLOCK_WIDTH   ; //  # 画面の幅
+
+    const int FOOD_COUNT = 500           ; //                  # エサの数
+    Color32 LINE_COLOR = new Color32(64,64,64,255); //                 # 区切り線の色
+    Color32 MSG_COLOR = new Color32(255, 0, 0,255); //                 # メッセージの色
+
+    KeyCode key = KeyCode.DownArrow;
+
+    Vector2Int disp_msg_pos = new Vector2Int(0,0);
+
+    bool is_gameover = false;
+    string dispMsg = "";
+    
+    Snake_script snake;
+    Foods foods;
+    GUIStyle msgFont;
+    float timer = 0f;
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
+    
+
+    
+
+    void Start()
+    {
+        msgFont = new GUIStyle();
+        msgFont.fontSize = 100;
+        msgFont.normal.textColor = MSG_COLOR;
+
+        List<Vector2Int> fBody = new List<Vector2Int>();
+        fBody.Add(new Vector2Int(10, 10));
+        fBody.Add(new Vector2Int(10, 9));
+        fBody.Add(new Vector2Int(10, 8));
+
+        
+        snake = new Snake_script(fBody);
+        
+        foods = new Foods();
+
+        for(int i=0;i < FOOD_COUNT ; i++)
+        {
+            foods.Add(snake,BLOCK_COLS,BLOCK_ROWS);
+        }
+
+    }
+    void OnGUI()
+    {
+            Paint(snake,foods,dispMsg,disp_msg_pos);
+    }
+
+    void Paint(Snake_script snake,Foods foods,string dispMsg, Vector2Int dispMsgPos)
+    {
+        GUI.color = Color.black;
+        GUI.DrawTexture(new Rect(0,0,WINDOW_WIDTH,WINDOW_HEIGHT),Texture2D.whiteTexture);
+
+        snake.Draw(BLOCK_WIDTH,BLOCK_HEIGHT);
+        foods.Draw(BLOCK_WIDTH,BLOCK_HEIGHT);
+
+        GUI.color = LINE_COLOR;
+
+
+        for (int index =  0;index < BLOCK_COLS; index++)
+        {
+            GUI.DrawTexture(new Rect(index * BLOCK_WIDTH,0,1,WINDOW_HEIGHT),Texture2D.whiteTexture);
+        }
+            
+
+
+        for (int index = 0;index < BLOCK_ROWS; index++)
+        {
+            GUI.DrawTexture(new Rect(0,index * BLOCK_HEIGHT,WINDOW_WIDTH,1),Texture2D.whiteTexture);
+        }
+        if(dispMsg != "")
+        {
+            GUI.color = Color.white;
+            GUI.Label(new Rect(dispMsgPos.x,dispMsgPos.y,WINDOW_WIDTH,120),dispMsg,msgFont);
+        }
+
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.LeftArrow))
+        {
+            key = KeyCode.LeftArrow;
+        }
+        if (Input.GetKeyDown(KeyCode.RightArrow))
+        {
+            key = KeyCode.RightArrow;
+        }
+        if (Input.GetKeyDown(KeyCode.UpArrow))
+        {
+            key = KeyCode.UpArrow;
+        }
+        if (Input.GetKeyDown(KeyCode.DownArrow))
+        {
+            key = KeyCode.DownArrow;
+        }
+
+        timer += Time.deltaTime;
+        if(timer < 0.05f) //1秒に二十回
+        {
+            return;
+        }
+        timer -= 0.05f;
+
+        if (is_gameover)
+        {
+            dispMsg= "GAME OVER !";
+            disp_msg_pos = new Vector2Int(40,120);
+        }
+        else
+        {
+            is_gameover = snake.Move(key,foods,BLOCK_COLS,BLOCK_ROWS);
+        
+        //is_gameover = snake.Move(key,)
+        }
+    }
+}
